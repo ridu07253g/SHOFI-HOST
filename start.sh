@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SHOFI HOST launcher - always runs the app.py that sits next to this file.
+# FLEXX CLOUD launcher - always runs the app.py that sits next to this file.
 cd "$(dirname "$0")" || exit 1
 
 # Pick whichever python is actually available on this host.

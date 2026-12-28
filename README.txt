@@ -1,50 +1,53 @@
-✨ SHOFI HOST ✨
+FLEXX CLOUD
+  pip install -r requirements.txt
+  python app.py
+User login : /login   -> Log in / Sign up with email + password (or Google, or a registration code)
+             Landing page asks every signed-out visitor to sign up / log in on EVERY click.
+             /dashboard, wallet, plans and all /api/ routes need a login.
+Admin      : /flexx   (PIN 2468 by default - change it in Security & API)
+Admin tabs : Codes / Users (list, ban, extend, edit) / Banned (unban, reason, extend)
+Old users.json is auto-converted to registration codes on first start.
+Run as a single process (scripts are tracked in memory).
+
+Free plan: any plan with AMOUNT = 0 (and days/servers set) activates instantly on click,
+  no payment. Landing page -> creates a new panel + shows the registration code
+  (1 per connection per plan period). Dashboard -> applies it to the logged-in panel (once).
+
+Payment gateway (new):
+  1. In /flexx -> Payments, fill Brand Key, API URL, Gateway URL, Verify URL, Save.
+     (Only API URL, e.g. https://pay.emonpay.xyz/api, is enough: Gateway URL =
+     API URL/checkout-v2 and Verify URL = API URL/verify-payment are auto-filled.)
+     The brand key is sent as RT-UDDOKTAPAY-API-KEY header (UddoktaPay/EmonPay style).
+  2. In /flexx -> Site & Landing -> each plan, set AMOUNT (0 = not sold
+     online), DAYS, SERVERS, RAM MB, DISK MB, CPU % - these are what get
+     applied automatically after a successful payment.
+  3. "Buy Now" (landing page or dashboard) creates a payment link via the
+     gateway, redirects the buyer, and /pay/callback verifies + activates
+     the plan immediately, showing/keeping their registration code.
+  4. If your gateway's API field names differ from the common
+     brand_key/amount/trx_id/redirect_url convention, edit
+     gateway_create_payment() / gateway_verify_payment() in app.py.
+  5. Safety net: /flexx -> Payments has a "Mark paid" button to activate
+     a pending payment by hand if auto-verification doesn't match your
+     gateway's response format.
+
+If you ever see "Internal Server Error": the full reason is printed in the terminal
+(where you ran python app.py) and saved in error.log - send me the last lines.
+Updating: replace app.py and templates/ only. Keep data.json and bots/.
+
+Start with:  bash start.sh   (kills any old copy, then runs THIS folder)
+Check build: open localhost:5000/healthz -> must say build B10.
 
 
-🚀 চালু করার নিয়ম
-------------------------------
-    pip install -r requirements.txt
-    python app.py
-• bash start.sh দিলে পুরনো কপি বন্ধ করে এই ফোল্ডারেরটা চালু হয়।
-• বিল্ড যাচাই: localhost:5000/healthz খুললে SHOFI HOST build B11 OK দেখাবে।
-• একটাই প্রসেস হিসেবে চালাবেন।
+--- B11 additions ---
+* Email + password accounts (sign up, log in, change password, recent-login list). Admin can set a user's
+  password from Users -> key button.
+* Wallet: Add money by (a) online gateway, (b) MANUAL payment (bKash/Nagad/Rocket: user sends money, submits
+  sender number + TrxID, admin approves in /flexx -> Manual Pay), (c) redeem code.
+* Plans: pay from wallet, online, or manually. New accounts have no plan until they buy one (servers locked).
+* In-app notifications (bell) + admin broadcast. Admin dashboard: money-in today/7d/total + 7-day chart.
+* Admin -> Manual Pay: set method numbers (empty number = hidden), instructions, approve / reject.
+* New violet-rose premium theme on every page.
+Build check: /healthz must say build B11.
 
-
-🔐 লগইন
-------------------------------
-• ইউজার: /login থেকে ইমেইল-পাসওয়ার্ড, Google অথবা রেজিস্ট্রেশন কোড দিয়ে।
-• লগইন না করলে হোম পেজের প্রতিটা ক্লিকে সাইন আপ চাইবে। ড্যাশবোর্ড, ওয়ালেট, প্ল্যান ও সব /api/ রুটে লগইন লাগে।
-• অ্যাডমিন: /flexx। ডিফল্ট PIN 2468, অবশ্যই Security & API থেকে বদলাবেন।
-
-
-🛠️ অ্যাডমিন প্যানেল
-------------------------------
-• Codes, Users (তালিকা, ব্যান, মেয়াদ বাড়ানো, এডিট), Banned (আনব্যান, কারণ)।
-• পুরনো users.json প্রথম চালুতে রেজিস্ট্রেশন কোডে বদলে যায়। Users-এর key বাটনে পাসওয়ার্ড সেট করা যায়।
-• ড্যাশবোর্ডে আজকের, ৭ দিনের ও মোট আয়, চার্ট এবং সবাইকে নোটিফিকেশন।
-• Server মেনুতে CPU/RAM/ডিস্ক, চলমান স্ক্রিপ্ট বন্ধ করা ও ব্যাকআপ।
-
-
-🎁 ফ্রি প্ল্যান ও ওয়ালেট
-------------------------------
-• AMOUNT = 0 (দিন ও সার্ভার দেওয়া থাকলে) হলে ক্লিকেই চালু হয়। প্রতি কানেকশনে প্ল্যান মেয়াদে একবার।
-• টাকা যোগ: অনলাইন গেটওয়ে, ম্যানুয়াল (বিকাশ/নগদ/রকেট, TrxID দিলে অ্যাডমিন অনুমোদন করেন) বা রিডিম কোড।
-• Manual Pay-তে নম্বর খালি রাখলে সেই মাধ্যম লুকানো থাকে।
-• নতুন অ্যাকাউন্টে প্ল্যান না কেনা পর্যন্ত সার্ভার লক থাকে।
-
-
-💳 পেমেন্ট গেটওয়ে
-------------------------------
-• /flexx → Payments-এ Brand Key ও API URL দিন, যেমন https://pay.emonpay.xyz/api। Gateway ও Verify URL নিজে থেকে বসবে।
-• Key পাঠানো হয় RT-UDDOKTAPAY-API-KEY হেডারে।
-• Site & Landing-এ প্রতি প্ল্যানের AMOUNT, DAYS, SERVERS, RAM, DISK, CPU দিন।
-• Buy Now → পেমেন্ট → /pay/callback যাচাই করে প্ল্যান চালু করে।
-• ফিল্ডের নাম আলাদা হলে app.py-এর gateway_create_payment() ও gateway_verify_payment() বদলান।
-• যাচাই না মিললে Payments-এ Mark paid চাপুন।
-
-
-⚠️ সমস্যা ও আপডেট
-------------------------------
-• Internal Server Error হলে টার্মিনাল বা error.log-এর শেষ লাইনগুলো দেখুন।
-• আপডেটে app.py বদলান। flexx.db ও bots/ মুছবেন না।
-• requirements.txt না বদলালে pip আবার চলে না। বড় ফাইল 8MB টুকরোয় আপলোড হয়, কনসোল লাইভ।
+* Speed: pip install is skipped when requirements.txt did not change; faster stop/restart, uploads (parallel + 8MB chunks), live console polling.
